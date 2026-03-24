@@ -4,11 +4,17 @@
 export function buildEmailHtml(qualifiers, dateStr) {
   const hasResults = qualifiers.length > 0;
 
-  const tableRows = qualifiers.map(({ batter, pitcher, game, splits }) => {
-    const opsFormatted = splits.ops.toFixed(3);
-    const opsColor = splits.ops >= 1.1 ? '#16a34a' : splits.ops >= 1.0 ? '#2563eb' : '#374151';
+  const tableRows = qualifiers
+    .map(({ batter, pitcher, game, splits }) => {
+      const opsFormatted = splits.ops.toFixed(3);
+      const opsColor =
+        splits.ops >= 1.1
+          ? "#16a34a"
+          : splits.ops >= 1.0
+            ? "#2563eb"
+            : "#374151";
 
-    return `
+      return `
       <tr style="border-bottom: 1px solid #e5e7eb;">
         <td style="padding: 12px 16px;">
           <div style="font-weight: 600; color: #111827;">${escHtml(batter.name)}</div>
@@ -28,12 +34,13 @@ export function buildEmailHtml(qualifiers, dateStr) {
           ${opsFormatted}
         </td>
       </tr>`;
-  }).join('');
+    })
+    .join("");
 
   const noResultsMessage = `
     <tr>
       <td colspan="5" style="padding: 32px; text-align: center; color: #6b7280;">
-        No batters met the criteria today (≥${process.env.MIN_PA || 10} PA &amp; ≥${process.env.MIN_OPS || '.950'} OPS vs today's starter).
+        No batters met the criteria today (≥${process.env.MIN_PA || 10} PA &amp; ≥${process.env.MIN_OPS || ".950"} OPS vs today's starter).
       </td>
     </tr>`;
 
@@ -65,7 +72,7 @@ export function buildEmailHtml(qualifiers, dateStr) {
                   <td align="right" style="vertical-align: top;">
                     <div style="background: rgba(255,255,255,0.15); border-radius: 8px; padding: 10px 16px; text-align: center;">
                       <div style="font-size: 28px; font-weight: 800; color: #ffffff;">${qualifiers.length}</div>
-                      <div style="font-size: 11px; color: #bfdbfe; text-transform: uppercase; letter-spacing: 0.5px;">Qualifier${qualifiers.length !== 1 ? 's' : ''}</div>
+                      <div style="font-size: 11px; color: #bfdbfe; text-transform: uppercase; letter-spacing: 0.5px;">Qualifier${qualifiers.length !== 1 ? "s" : ""}</div>
                     </div>
                   </td>
                 </tr>
@@ -78,7 +85,7 @@ export function buildEmailHtml(qualifiers, dateStr) {
             <td style="background: #eff6ff; border-bottom: 1px solid #dbeafe; padding: 12px 32px;">
               <span style="font-size: 13px; color: #1d4ed8;">
                 <strong>Criteria:</strong> ≥${process.env.MIN_PA || 10} career plate appearances vs today's starting pitcher
-                &nbsp;+&nbsp; ≥${process.env.MIN_OPS || '.950'} OPS in those matchups
+                &nbsp;+&nbsp; ≥${process.env.MIN_OPS || ".950"} OPS in those matchups
               </span>
             </td>
           </tr>
@@ -101,7 +108,9 @@ export function buildEmailHtml(qualifiers, dateStr) {
           </tr>
 
           <!-- OPS Legend -->
-          ${hasResults ? `
+          ${
+            hasResults
+              ? `
           <tr>
             <td style="padding: 16px 32px; border-top: 1px solid #e5e7eb; background: #f9fafb;">
               <span style="font-size: 12px; color: #6b7280;">
@@ -111,7 +120,9 @@ export function buildEmailHtml(qualifiers, dateStr) {
                 <span style="color: #374151; font-weight: 600;">■ ≥0.950</span>
               </span>
             </td>
-          </tr>` : ''}
+          </tr>`
+              : ""
+          }
 
           <!-- Footer -->
           <tr>
@@ -136,8 +147,8 @@ export function buildEmailHtml(qualifiers, dateStr) {
 
 function escHtml(str) {
   return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }

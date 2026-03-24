@@ -1,46 +1,4 @@
-/**
- * Fetches today's schedule and probable pitchers from the free MLB Stats API.
- */
-
-// Cache the player ID map so we only download it once per run
 let playerIdMap = null;
-
-async function getPlayerIdMap() {
-  if (playerIdMap) return playerIdMap;
-
-  console.log('   📋 Loading player ID crosswalk...');
-
-  // Smart Fantasy Baseball maintains a current, single-file MLBAM→BBRef crosswalk
-  const url = 'https://www.smartfantasybaseball.com/PLAYERIDMAPCSV';
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Failed to fetch player register: ${res.status}`);
-
-  const text = await res.text();
-  const lines = text.split('\n');
-  const headers = lines[0].split(',');
-
-  const mlbIdx = headers.findIndex(h => h.trim().toUpperCase() === 'MLBID');
-  const bbrefIdx = headers.findIndex(h => h.trim().toUpperCase() === 'BREFID');
-
-  playerIdMap = new Map();
-  for (let i = 1; i < lines.length; i++) {
-    const cols = lines[i].split(',');
-    const mlbId = cols[mlbIdx]?.trim();
-    const bbrefId = cols[bbrefIdx]?.trim();
-    if (mlbId && bbrefId && mlbId !== '0' && mlbId !== '') {
-      playerIdMap.set(mlbId, bbrefId);
-    }
-  }
-
-  console.log(`   Loaded ${playerIdMap.size} player mappings`);
-  return playerIdMap;
-}
-export async function getBBRefHref(mlbId) {
-  const map = await getPlayerIdMap();
-  const bbrefId = map.get(String(mlbId));
-  if (!bbrefId) return null;
-  return `/players/${bbrefId[0]}/${bbrefId}.shtml`;
-}
 
 export async function getMatchupsFromMLB(dateStr) {
   const date = dateStr || getTodayString();
@@ -99,6 +57,34 @@ export async function getRosterFromMLB(teamId) {
       name: p.person.fullName,
       mlbId: p.person.id,
     }));
+}
+
+export async function getBatterVsPitcherStats(batterMlbId, pitcherMlbId) {
+  const url =
+    `https://statsapi.mlb.com/api/v1/people/${batterMlbId}/stats` +
+    `?stats=vsPlayer&opposingPlayerId=${pitcherMlbId}&group=hitting&sportId=1`;
+
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+
+    const data = await res.json();
+    const splits = data.stats?.[0]?.splits;
+    if (!splits || splits.length === 0) return null;
+
+    const career = splits.find(s => !s.season) ?? splits[splits.length - 1];
+    const stat = career?.stat;
+    if (!stat) return null;
+
+    const pa = stat.plateAppearances ?? 0;
+    const obp = parseFloat(stat.obp) || 0;
+    const slg = parseFloat(stat.slg) || 0;
+    const ops = obp + slg;
+
+    return { pa, ops: parseFloat(ops.toFixed(3)) };
+  } catch {
+    return null;
+  }
 }
 
 function getTodayString() {
