@@ -1,0 +1,35 @@
+name: Daily Baseball Report
+
+on:
+  schedule:
+    - cron: '0 16 * * *'  # 16:00 UTC = 12:00 PM ET (noon Eastern)
+  workflow_dispatch:       # allows manual trigger from GitHub UI
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Puppeteer browser
+        run: npx puppeteer browsers install chrome
+
+      - name: Run report
+        run: npm start
+        env:
+          EMAIL_USER: ${{ secrets.EMAIL_USER }}
+          EMAIL_PASS: ${{ secrets.EMAIL_PASS }}
+          EMAIL_RECEIVER: ${{ secrets.EMAIL_RECEIVER }}
+          MIN_PA: 10
+          MIN_OPS: 0.950
+          CONCURRENCY: 5
