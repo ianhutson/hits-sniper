@@ -34,7 +34,6 @@ async function main() {
     `\n   Found ${qualifiers.length} qualifying batter-pitcher matchup(s)`,
   );
 
-
   if (qualifiers.length === 0) {
     console.log("\n⚠️  No qualifying matchups found. Exiting.");
     process.exit(0);

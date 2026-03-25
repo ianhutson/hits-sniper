@@ -4,7 +4,7 @@ export async function getMatchupsFromMLB(dateStr) {
   const date = dateStr || getTodayString();
   const url =
     `https://statsapi.mlb.com/api/v1/schedule` +
-    `?sportId=1&date=${date}&hydrate=probablePitcher`;
+    `?sportId=1&date=${date}&hydrate=probablePitcher,team`;
 
   console.log(`   MLB API: fetching schedule for ${date}`);
   const res = await fetch(url);
@@ -27,7 +27,9 @@ export async function getMatchupsFromMLB(dateStr) {
     const homePitcher = home.probablePitcher;
 
     if (!awayPitcher || !homePitcher) {
-      console.log(`   ⚠️  Skipping ${away.team.name} @ ${home.team.name} — starters not announced`);
+      console.log(
+        `   ⚠️  Skipping ${away.team.name} @ ${home.team.name} — starters not announced`,
+      );
       continue;
     }
 
@@ -36,8 +38,18 @@ export async function getMatchupsFromMLB(dateStr) {
       awayTeamId: away.team.id,
       homeTeam: home.team.name,
       homeTeamId: home.team.id,
-      awayPitcher: { name: awayPitcher.fullName, mlbId: awayPitcher.id },
-      homePitcher: { name: homePitcher.fullName, mlbId: homePitcher.id },
+      awayPitcher: {
+        name: awayPitcher.fullName,
+        mlbId: awayPitcher.id,
+        team: away.team.name,
+        teamId: away.team.id,
+      },
+      homePitcher: {
+        name: homePitcher.fullName,
+        mlbId: homePitcher.id,
+        team: home.team.name,
+        teamId: home.team.id,
+      },
     });
   }
 
@@ -52,8 +64,8 @@ export async function getRosterFromMLB(teamId) {
 
   const data = await res.json();
   return (data.roster ?? [])
-    .filter(p => p.position?.type !== 'Pitcher')
-    .map(p => ({
+    .filter((p) => p.position?.type !== "Pitcher")
+    .map((p) => ({
       name: p.person.fullName,
       mlbId: p.person.id,
     }));
@@ -72,7 +84,7 @@ export async function getBatterVsPitcherStats(batterMlbId, pitcherMlbId) {
     const splits = data.stats?.[0]?.splits;
     if (!splits || splits.length === 0) return null;
 
-    const career = splits.find(s => !s.season) ?? splits[splits.length - 1];
+    const career = splits.find((s) => !s.season) ?? splits[splits.length - 1];
     const stat = career?.stat;
     if (!stat) return null;
 
@@ -89,8 +101,8 @@ export async function getBatterVsPitcherStats(batterMlbId, pitcherMlbId) {
 
 function getTodayString() {
   const d = new Date();
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
   const yyyy = d.getFullYear();
   return `${mm}/${dd}/${yyyy}`;
 }

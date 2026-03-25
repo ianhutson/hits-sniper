@@ -77,7 +77,7 @@ Create `.github/workflows/daily-report.yml`:
 name: Daily Baseball Report
 on:
   schedule:
-    - cron: '0 13 * * *'  # 9 AM ET (UTC-4)
+    - cron: "0 13 * * *" # 9 AM ET (UTC-4)
 
 jobs:
   report:
@@ -86,7 +86,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: "20"
       - run: npm ci
       - run: npm start
         env:
@@ -103,17 +103,17 @@ Add all the env vars as GitHub Secrets in your repo settings.
 
 ## Configuration
 
-| Variable | Default | Description |
-|---|---|---|
-| `RECIPIENT_EMAILS` | — | Comma-separated email list |
-| `SMTP_HOST` | — | e.g. `smtp.gmail.com` |
-| `SMTP_PORT` | `587` | Usually 587 (TLS) or 465 (SSL) |
-| `SMTP_SECURE` | `false` | Set `true` for port 465 |
-| `SMTP_USER` | — | Your email / API key |
-| `SMTP_PASS` | — | Your password / App Password |
-| `EMAIL_FROM` | SMTP_USER | Sender display name + address |
-| `MIN_PA` | `10` | Minimum plate appearances threshold |
-| `MIN_OPS` | `0.950` | Minimum OPS threshold |
+| Variable           | Default   | Description                         |
+| ------------------ | --------- | ----------------------------------- |
+| `RECIPIENT_EMAILS` | —         | Comma-separated email list          |
+| `SMTP_HOST`        | —         | e.g. `smtp.gmail.com`               |
+| `SMTP_PORT`        | `587`     | Usually 587 (TLS) or 465 (SSL)      |
+| `SMTP_SECURE`      | `false`   | Set `true` for port 465             |
+| `SMTP_USER`        | —         | Your email / API key                |
+| `SMTP_PASS`        | —         | Your password / App Password        |
+| `EMAIL_FROM`       | SMTP_USER | Sender display name + address       |
+| `MIN_PA`           | `10`      | Minimum plate appearances threshold |
+| `MIN_OPS`          | `0.950`   | Minimum OPS threshold               |
 
 ---
 

@@ -2,8 +2,8 @@ name: Daily Baseball Report
 
 on:
   schedule:
-    - cron: '0 16 * * *'  # 16:00 UTC = 12:00 PM ET (noon Eastern)
-  workflow_dispatch:       # allows manual trigger from GitHub UI
+    - cron: "0 16 * * *" # 16:00 UTC = 12:00 PM ET (noon Eastern)
+  workflow_dispatch: # allows manual trigger from GitHub UI
 
 jobs:
   report:
@@ -16,7 +16,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: "20"
 
       - name: Install dependencies
         run: npm ci

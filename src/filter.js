@@ -1,8 +1,8 @@
-import { getRosterFromMLB, getBatterVsPitcherStats } from './mlbApi.js';
+import { getRosterFromMLB, getBatterVsPitcherStats } from "./mlbApi.js";
 
-const MIN_PA = parseInt(process.env.MIN_PA || '10', 10);
-const MIN_OPS = parseFloat(process.env.MIN_OPS || '0.950');
-const CONCURRENCY = parseInt(process.env.CONCURRENCY || '5', 10);
+const MIN_PA = parseInt(process.env.MIN_PA || "10", 10);
+const MIN_OPS = parseFloat(process.env.MIN_OPS || "0.950");
+const CONCURRENCY = parseInt(process.env.CONCURRENCY || "5", 10);
 
 async function pLimit(tasks, limit) {
   const results = [];
@@ -47,20 +47,29 @@ export async function filterQualifyingMatchups(matchups) {
     ];
 
     for (const { batterTeamId, batterTeamName, pitcher } of checks) {
-      console.log(`      Checking ${batterTeamName} batters vs ${pitcher.name}...`);
+      console.log(
+        `      Checking ${batterTeamName} batters vs ${pitcher.name}...`,
+      );
       const batters = await getRosterFromMLB(batterTeamId);
-      console.log(`      Found ${batters.length} position players — checking ${CONCURRENCY} at a time`);
+      console.log(
+        `      Found ${batters.length} position players — checking ${CONCURRENCY} at a time`,
+      );
 
       const tasks = batters.map((batter) => async () => {
         console.log(`         🔍 ${batter.name} vs ${pitcher.name}...`);
-        const splits = await getBatterVsPitcherStats(batter.mlbId, pitcher.mlbId);
+        const splits = await getBatterVsPitcherStats(
+          batter.mlbId,
+          pitcher.mlbId,
+        );
 
         if (!splits) {
           console.log(`         ➖ ${batter.name}: no data`);
           return null;
         }
 
-        console.log(`         ${batter.name}: ${splits.pa} PA, ${splits.ops.toFixed(3)} OPS`);
+        console.log(
+          `         ${batter.name}: ${splits.pa} PA, ${splits.ops.toFixed(3)} OPS`,
+        );
 
         if (splits.pa >= MIN_PA && splits.ops >= MIN_OPS) {
           return { batter, splits };
@@ -73,7 +82,9 @@ export async function filterQualifyingMatchups(matchups) {
       for (const result of results) {
         if (!result) continue;
         const { batter, splits } = result;
-        console.log(`      ✅ ${batter.name}: ${splits.pa} PA, ${splits.ops.toFixed(3)} OPS vs ${pitcher.name}`);
+        console.log(
+          `      ✅ ${batter.name}: ${splits.pa} PA, ${splits.ops.toFixed(3)} OPS vs ${pitcher.name}`,
+        );
         qualifiers.push({
           batter: { name: batter.name, team: batterTeamName },
           pitcher: { name: pitcher.name },
